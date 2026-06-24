@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teka Teki Multiplayer 🎮</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#111827,#1e293b);
+    font-family:'Poppins',sans-serif;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+/* BACKGROUND EFFECT */
+body::before{
+    content:'';
+    position:absolute;
+    width:500px;
+    height:500px;
+    background:#25d36630;
+    border-radius:50%;
+    filter:blur(120px);
+    top:-150px;
+    left:-150px;
+}
+
+body::after{
+    content:'';
+    position:absolute;
+    width:500px;
+    height:500px;
+    background:#00bcd430;
+    border-radius:50%;
+    filter:blur(120px);
+    bottom:-150px;
+    right:-150px;
+}
+
+.dots span{
+    animation:blink 1s infinite;
+    font-weight:bold;
+    font-size:16px;
+}
+
+.dots span:nth-child(2){
+    animation-delay:.2s;
+}
+
+.dots span:nth-child(3){
+    animation-delay:.4s;
+}
+
+@keyframes blink{
+    0%{opacity:.2;}
+    50%{opacity:1;}
+    100%{opacity:.2;}
+}
+
+/* APP */
+.app{
+    width:440px;
+    min-height:90vh;
+    max-height:820px;
+    background:rgba(12,18,30,.92);
+    backdrop-filter:blur(24px);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:32px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    box-shadow:
+        0 18px 60px rgba(0,0,0,.45),
+        inset 0 1px 0 rgba(255,255,255,.05);
+    position:relative;
+    z-index:2;
+}
+
+/* HEADER */
+.header{
+    background:linear-gradient(135deg,#0f766e,#15803d);
+    padding:20px 22px;
+    color:white;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+.avatar{
+    width:56px;
+    height:56px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#22c55e,#06b6d4);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:700;
+    font-size:18px;
+    box-shadow:0 6px 18px rgba(0,0,0,.2);
+}
+
+.header-left{
+    display:flex;
+    align-items:center;
+    gap:16px;
+}
+
+.status{
+    font-size:12px;
+    opacity:.88;
+    margin-top:2px;
+}
+
+.level{
+    font-size:12px;
+    margin-top:4px;
+    color:#d9fff1;
+}
+
+.score{
+    background:rgba(255,255,255,.95);
+    color:#0f172a;
+    padding:12px 18px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:800;
+    box-shadow:0 8px 25px rgba(0,0,0,.2);
+}
+
+/* CHAT */
+.chat{
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    scroll-behavior:smooth;
+    background:rgba(8,15,25,.75);
+}
+
+.chat::-webkit-scrollbar{
+    width:6px;
+}
+
+.chat::-webkit-scrollbar-thumb{
+    background:rgba(37,211,102,.35);
+    border-radius:999px;
+}
+
+/* MESSAGE */
+.msg{
+    max-width:78%;
+    padding:16px 18px;
+    border-radius:22px;
+    color:white;
+    font-size:14px;
+    line-height:1.75;
+    word-break:break-word;
+
+    opacity:0;
+    transform:translateY(12px) scale(.96);
+
+    animation:show .3s ease forwards;
+}
+
+@keyframes show{
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+.bot{
+    align-self:flex-start;
+    background:linear-gradient(135deg,#0f172a,#1f2937);
+    border-top-left-radius:22px;
+    border-bottom-right-radius:22px;
+    box-shadow:0 8px 18px rgba(0,0,0,.2);
+    border:1px solid rgba(255,255,255,.05);
+}
+
+.user{
+    align-self:flex-end;
+    background:linear-gradient(135deg,#16a34a,#0ea5e9);
+    border-top-right-radius:22px;
+    border-bottom-left-radius:22px;
+    box-shadow:0 8px 18px rgba(0,0,0,.2);
+    border:1px solid rgba(255,255,255,.08);
+}
+
+.typing{
+    font-size:12px;
+    color:#cbd5e1;
+    font-style:italic;
+}
+
+/* OPTIONS */
+.options{
+    padding:18px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    background:rgba(15,23,42,.92);
+    border-top:1px solid rgba(255,255,255,.08);
+}
+
+.option-btn{
+    background:linear-gradient(135deg,#22c55e,#0ea5e9);
+    color:white;
+    border:none;
+    padding:16px;
+    border-radius:16px;
+    cursor:pointer;
+    text-align:center;
+    transition:.25s;
+    font-size:15px;
+    font-weight:700;
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 12px 30px rgba(15,23,42,.22);
+}
+
+.option-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 18px 40px rgba(15,23,42,.28);
+}
+
+/* LEADERBOARD */
+.leaderboard{
+    background:rgba(10,18,32,.96);
+    padding:18px;
+    color:white;
+    border-top:1px solid rgba(255,255,255,.07);
+}
+
+.lb-title{
+    color:#38bdf8;
+    margin-bottom:14px;
+    font-size:16px;
+    font-weight:700;
+}
+
+.lb-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 14px;
+    margin-bottom:10px;
+    background:rgba(17,24,39,.95);
+    border-radius:16px;
+    font-size:14px;
+    transition:.2s;
+    border:1px solid rgba(255,255,255,.06);
+}
+
+.lb-item:hover{
+    transform:translateY(-1px);
+    background:rgba(20,29,46,.96);
+}
+
+    .start-screen{
+        position:fixed;
+        inset:0;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background:radial-gradient(circle at top left, rgba(56,189,248,.18), transparent 25%),
+                    radial-gradient(circle at bottom right, rgba(16,185,129,.12), transparent 30%),
+                    linear-gradient(135deg,#06111f,#0d1b2cdd);
+        z-index:10;
+        padding:24px;
+    }
+
+    .start-screen.hidden{
+        display:none;
+    }
+
+    .start-card{
+        position:relative;
+        width:100%;
+        max-width:460px;
+        padding:32px;
+        background:rgba(4,11,28,.98);
+        border:1px solid rgba(37,99,235,.18);
+        border-radius:32px;
+        box-shadow:0 28px 80px rgba(0,0,0,.45);
+        text-align:center;
+        overflow:hidden;
+        animation:fadeIn .6s ease;
+    }
+
+    @keyframes fadeIn{
+        from{opacity:0;transform:translateY(18px);}
+        to{opacity:1;transform:translateY(0);}
+    }
+
+    .start-card::before{
+        content:'';
+        position:absolute;
+        width:120px;
+        height:120px;
+        border-radius:50%;
+        background:rgba(56,189,248,.12);
+        top:-40px;
+        right:-40px;
+        filter:blur(24px);
+        z-index:-1;
+    }
+
+    .start-title{
+        font-size:30px;
+        font-weight:800;
+        letter-spacing:.4px;
+        color:#7dd3fc;
+        margin-bottom:12px;
+    }
+
+    .start-subtitle{
+        color:#cbd5e1;
+        margin-bottom:22px;
+        line-height:1.75;
+    }
+
+    .start-info{
+        margin-bottom:18px;
+        padding:14px 18px;
+        border-radius:18px;
+        background:rgba(15,23,42,.9);
+        border:1px solid rgba(59,130,246,.18);
+        color:#e2e8f0;
+        font-size:14px;
+        line-height:1.7;
+    }
+
+    .start-hint{
+        margin-top:18px;
+        color:#94a3b8;
+        font-size:14px;
+        line-height:1.6;
+    }
+
+    .app.hidden{
+        display:none;
+    }
+
+    .score{
+        background:#ffffffee;
+        color:#0f172a;
+        padding:12px 18px;
+        border-radius:22px;
+        font-size:14px;
+        font-weight:800;
+        box-shadow:0 10px 25px rgba(0,0,0,.18);
+    }
+
+    .chat{
+        background:rgba(255,255,255,.03);
+        border-radius:24px;
+        padding:20px;
+    }
+
+    .options{
+        padding:18px;
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:14px;
+        background:rgba(17,24,39,.96);
+    }
+
+    .option-btn{
+        background:linear-gradient(135deg,#22c55e,#0ea5e9);
+        color:white;
+        border:none;
+        padding:16px;
+        border-radius:16px;
+        cursor:pointer;
+        text-align:center;
+        transition:.25s;
+        font-size:15px;
+        font-weight:700;
+        border:1px solid rgba(255,255,255,.12);
+        box-shadow:0 12px 30px rgba(15,23,42,.22);
+    }
+
+    .option-btn:hover{
+        transform:translateY(-2px);
+        box-shadow:0 18px 40px rgba(15,23,42,.28);
+    }
+
+    .lb-title{
+        color:#38bdf8;
+        margin-bottom:14px;
+        font-size:16px;
+        font-weight:700;
+    }
+
+    .data-settings{
+        margin-top:16px;
+        padding:16px;
+        border:1px solid rgba(37,99,235,.2);
+        border-radius:20px;
+        background:rgba(8,16,29,.96);
+        color:#a5f3fc;
+        margin-bottom:12px;
+    }
+
+.settings-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+}
+
+.input-field{
+    flex:1;
+    min-width:150px;
+    border:1px solid rgba(255,255,255,.12);
+    background:#111827;
+    color:#e2e8f0;
+    padding:12px 14px;
+    border-radius:14px;
+    outline:none;
+}
+
+.question-data{
+    width:100%;
+    min-height:90px;
+    border:1px solid rgba(255,255,255,.12);
+    background:#111827;
+    color:#e2e8f0;
+    padding:12px 14px;
+    border-radius:14px;
+    resize:vertical;
+    margin-bottom:10px;
+    font-size:13px;
+    font-family:inherit;
+}
+
+.rank{
+    color:#25d366;
+    font-weight:700;
+}
+
+/* MOBILE */
+@media(max-width:500px){
+
+    .app{
+        width:100%;
+        height:100vh;
+        border-radius:0;
+    }
+
+    body{
+        padding:0;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="startScreen" class="start-screen">
+    <div class="start-card">
+        <div class="start-title">Teka Teki Multiplayer</div>
+        <div class="start-subtitle">Masukkan nama kamu dulu untuk memulai petualangan teka-teki. Skor lama akan tetap dihitung bersama skor baru.</div>
+        <div id="startInfo" class="start-info">Belum ada data, tulis nama kamu dan klik Mulai Game.</div>
+        <input id="startNameInput" class="input-field" placeholder="Nama kamu" />
+        <button class="option-btn" id="startBtn">Mulai Game</button>
+        <div class="start-hint">Skor akan disimpan otomatis dan leaderboard akan terus berkembang.</div>
+    </div>
+</div>
+
+<div class="app hidden">
+
+<!-- HEADER -->
+<div class="header">
+
+<div class="header-left">
+
+<div class="avatar">NL</div>
+
+<div>
+<b>Teka Teki Multiplayer 🎮</b>
+<div class="status">🟢 Online • NDELA LEONARDUS</div>
+<div class="level" id="level">Level: Easy</div>
+</div>
+
+</div>
+
+<div class="score">
+🏆 <span id="score">0</span>
+</div>
+
+</div>
+
+<!-- CHAT -->
+<div class="chat" id="chat"></div>
+
+<!-- OPTIONS -->
+<div class="options" id="options"></div>
+
+<!-- LEADERBOARD -->
+<div class="leaderboard">
+
+<div class="lb-title">
+🏆 Global Leaderboard
+</div>
+
+<div id="leaderboard"></div>
+
+<div class="data-settings">
+    <div class="settings-title">Pengaturan Data</div>
+    <div class="settings-row">
+        <input id="playerName" class="input-field" placeholder="Nama kamu" />
+    </div>
+    <div class="data-note">Nama dan skor disimpan otomatis: cukup ketik nama dan jawab soal.</div>
+    <div class="settings-row">
+        <button class="option-btn" id="restartBtn">Mulai Ulang</button>
+        <button class="option-btn" id="resetBtn">Reset Simpanan</button>
+    </div>
+    <textarea id="questionData" class="question-data" placeholder="Paste JSON soal di sini untuk update..."></textarea>
+    <button class="option-btn" id="updateQuestionsBtn">Update Soal</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* ELEMENT */
+let chat=document.getElementById("chat");
+let options=document.getElementById("options");
+let scoreEl=document.getElementById("score");
+let levelEl=document.getElementById("level");
+let leaderboardEl=document.getElementById("leaderboard");
+let statusEl=document.querySelector(".status");
+let playerNameInput=document.getElementById("playerName");
+let resetBtn=document.getElementById("resetBtn");
+let questionData=document.getElementById("questionData");
+let updateQuestionsBtn=document.getElementById("updateQuestionsBtn");
+let restartBtn=document.getElementById("restartBtn");
+let startScreen=document.getElementById("startScreen");
+let startNameInput=document.getElementById("startNameInput");
+let startBtn=document.getElementById("startBtn");
+let startInfo=document.getElementById("startInfo");
+let app=document.querySelector(".app");
+
+/* STORAGE KEYS */
+const STORAGE_SCORE="tete_score";
+const STORAGE_LEADERBOARD="tete_leaderboard";
+const STORAGE_PLAYER="tete_playerName";
+const STORAGE_QUESTIONS="tete_questions";
+
+/* STATE */
+let score=0;
+let current=0;
+let playerName="Kamu";
+
+let leaderboard={
+    "LEONARDUS":120,
+    "Raka":90,
+    "Nina":80
+};
+
+/* QUESTIONS */
+let questions=[
+    {
+        q:"Apa yang selalu naik tetapi tidak pernah turun?",
+        a:"Umur",
+        o:["Ban","Umur","Tangga","Asap"],
+        level:"Easy"
+    },
+    {
+        q:"Apa yang punya tangan tetapi tidak bisa memegang?",
+        a:"Jam",
+        o:["Robot","Jam","Boneka","Kipas"],
+        level:"Easy"
+    },
+    {
+        q:"Semakin banyak diambil semakin besar. Apa itu?",
+        a:"Lubang",
+        o:["Uang","Lubang","Rumah","Buku"],
+        level:"Medium"
+    },
+    {
+        q:"Apa yang punya gigi tetapi tidak bisa menggigit?",
+        a:"Sisir",
+        o:["Harimau","Sisir","Buaya","Naga"],
+        level:"Medium"
+    },
+    {
+        q:"Apa yang selalu datang tetapi tidak pernah tiba?",
+        a:"Besok",
+        o:["Kemarin","Sekarang","Besok","Hari ini"],
+        level:"Hard"
+    },
+    {
+        q:"Aku muncul setelah hujan dan memiliki banyak warna. Aku apa?",
+        a:"Pelangi",
+        o:["Api","Bintang","Pelangi","Awan"],
+        level:"Hard"
+    },
+    {
+        q:"Kamu sedang berjalan, tetapi tidak pernah meninggalkan rumahmu. Apa itu?",
+        a:"Pijakan",
+        o:["Jam","Pijakan","Sepatu","Bayangan"],
+        level:"Hard"
+    },
+    {
+        q:"Benda apa yang bisa memenuhi ruangan tetapi tidak mengambil tempat?",
+        a:"Cahaya",
+        o:["Udara","Cahaya","Asap","Suara"],
+        level:"Medium"
+    },
+    {
+        q:"Apa yang punya banyak kunci tetapi tidak bisa membuka pintu?",
+        a:"Piano",
+        o:["Piano","Keyboard","Gembok","Peta"],
+        level:"Medium"
+    },
+    {
+        q:"Jika kamu memilikinya, kamu ingin membagikannya. Jika kamu membagikannya, kamu tidak memilikinya lagi. Apa itu?",
+        a:"Rahasia",
+        o:["Uang","Rahasia","Waktu","Ide"],
+        level:"Hard"
+    },
+    {
+        q:"Sebutkan apa yang selalu berada di depan kamu tapi tidak pernah bisa dilihat?",
+        a:"Masa depan",
+        o:["Masa lalu","Masa kini","Masa depan","Bayangan"],
+        level:"Hard"
+    },
+    {
+        q:"Aku paling ringan saat dijunjung, tetapi paling berat ketika dibuang. Apa aku?",
+        a:"Air",
+        o:["Batu","Air","Waktu","Emas"],
+        level:"Easy"
+    },
+    {
+        q:"Apa yang berlari tanpa kaki dan menangis tanpa mata?",
+        a:"Awan",
+        o:["Awan","Angin","Hujan","Petir"],
+        level:"Hard"
+    },
+    {
+        q:"Apa yang harus dipecahkan sebelum bisa dipakai?",
+        a:"Telur",
+        o:["Telur","Kaca","Kode","Sandi"],
+        level:"Medium"
+    },
+    {
+        q:"Apa yang tak pernah tidur tetapi selalu bangun?",
+        a:"Bulan",
+        o:["Bulan","Matahari","Bintang","Jam"],
+        level:"Easy"
+    }
+];
+
+/* MESSAGE */
+function addMsg(text,type="bot"){
+
+    let div=document.createElement("div");
+
+    div.classList.add("msg",type);
+
+    div.innerText=text;
+
+    chat.appendChild(div);
+
+    chat.scrollTop=chat.scrollHeight;
+}
+
+/* TYPING */
+function typing(){
+
+    let t=document.createElement("div");
+
+    t.classList.add("msg","bot","typing");
+
+    t.innerHTML=`
+    🟢 Leo sedang mengetk
+    <span class="dots">
+        <span>.</span>
+        <span>.</span>
+        <span>.</span>
+    </span>
+    `;
+
+    chat.appendChild(t);
+
+    chat.scrollTop=chat.scrollHeight;
+
+    return t;
+}
+
+/* LEADERBOARD */
+function saveData(){
+    localStorage.setItem(STORAGE_SCORE, score);
+    localStorage.setItem(STORAGE_LEADERBOARD, JSON.stringify(leaderboard));
+    localStorage.setItem(STORAGE_PLAYER, playerName);
+    localStorage.setItem(STORAGE_QUESTIONS, JSON.stringify(questions));
+}
+
+function loadData(){
+    let storedScore=localStorage.getItem(STORAGE_SCORE);
+    let storedLeaderboard=localStorage.getItem(STORAGE_LEADERBOARD);
+    let storedPlayer=localStorage.getItem(STORAGE_PLAYER);
+    let storedQuestions=localStorage.getItem(STORAGE_QUESTIONS);
+
+    if(storedScore!==null){
+        score=parseInt(storedScore,10) || 0;
+        scoreEl.innerText=score;
+    }
+
+    if(storedLeaderboard){
+        try{
+            leaderboard=JSON.parse(storedLeaderboard);
+        }catch(e){
+            console.warn("Leaderboard storage invalid",e);
+        }
+    }
+
+    if(storedQuestions){
+        try{
+            let parsed=JSON.parse(storedQuestions);
+            if(Array.isArray(parsed) && parsed.length>0){
+                questions=parsed;
+            }
+        }catch(e){
+            console.warn("Stored questions invalid",e);
+        }
+    }
+
+    if(storedPlayer){
+        playerName=storedPlayer;
+        playerNameInput.value=playerName;
+        startNameInput.value=playerName;
+        updateStatus();
+        startInfo.innerHTML = `Halo <strong>${playerName}</strong>, skor kamu saat ini ${score} pts. Tekan Lanjutkan untuk masuk ke permainan.`;
+    } else {
+        startInfo.innerText = "Belum ada data, tulis nama kamu dan klik Mulai Game.";
+    }
+    startBtn.innerText = (playerName !== "Kamu") ? "Lanjutkan" : "Mulai Game";
+}
+
+function showStartScreen(){
+    startScreen.classList.remove("hidden");
+    app.classList.add("hidden");
+}
+
+function renderLeaderboard(){
+    leaderboard[playerName]=score;
+    leaderboardEl.innerHTML="";
+    Object.entries(leaderboard)
+    .sort((a,b)=>b[1]-a[1])
+    .forEach((item,index)=>{
+        leaderboardEl.innerHTML+=`
+        <div class="lb-item">
+            <span><span class="rank">#${index+1}</span> ${item[0]}</span>
+            <span>${item[1]} pts</span>
+        </div>
+        `;
+    });
+}
+
+function updateStatus(){
+    statusEl.innerText=`🟢 Online • ${playerName}`;
+}
+
+function showGame(){
+    startScreen.classList.add("hidden");
+    app.classList.remove("hidden");
+}
+
+function startGame(){
+    let name=startNameInput.value.trim();
+    if(name.length===0){
+        showNotification("⚠️ Masukkan nama sebelum mulai bermain.");
+        return;
+    }
+    playerName=name;
+    startNameInput.value=playerName;
+    playerNameInput.value=playerName;
+    updateStatus();
+    saveData();
+    renderLeaderboard();
+    showGame();
+    chat.innerHTML="";
+    addMsg(`👋 Halo ${playerName}! Selamat datang di Teka Teki Multiplayer.`);
+    if(score>0){
+        addMsg(`🔁 Skor lama kamu: ${score} pts. Skor baru akan ditambahkan ke total.`);
+    } else {
+        addMsg("🎮 Skor kamu akan disimpan otomatis setiap kali menjawab.");
+    }
+    setTimeout(nextQuestion,1200);
+}
+
+function choose(answer){
+
+    let q=questions[current];
+
+    addMsg(answer,"user");
+
+    options.innerHTML="";
+
+    let t=typing();
+
+    setTimeout(()=>{
+
+        t.remove();
+
+        if(answer===q.a){
+
+            score+=10;
+
+            scoreEl.innerText=score;
+
+            let praise=[
+                "🔥 Hebat banget!",
+                "😎 Kamu pintar juga",
+                "💯 Jawaban sempurna",
+                "🎮 Pro player detected!"
+            ];
+
+            addMsg("✔ Jawaban benar 🎉");
+
+            addMsg(
+                praise[
+                    Math.floor(Math.random()*praise.length)
+                ]
+            );
+
+        }else{
+
+            addMsg("❌ Jawaban salah 😆");
+
+            addMsg("💡 Jawaban yang benar adalah: "+q.a);
+        }
+
+        current++;
+
+        renderLeaderboard();
+        saveData();
+
+        setTimeout(nextQuestion,1500);
+
+    },800);
+}
+
+function restartGame(){
+    current=0;
+    chat.innerHTML="";
+    addMsg("🔄 Permainan dimulai ulang. Skor lama tetap tersimpan dan dihitung.");
+    levelEl.innerText="Level: Easy";
+    renderLeaderboard();
+    saveData();
+    setTimeout(nextQuestion,1200);
+}
+
+/* NEXT QUESTION */
+function nextQuestion(){
+
+    options.innerHTML="";
+
+    if(current>=questions.length){
+
+        levelEl.innerText="Permainan Selesai";
+        addMsg("🎉 Kamu menyelesaikan semua soal!");
+        addMsg("🏆 Skor akhir kamu: "+score);
+        addMsg("🔥 Kamu masuk leaderboard global!");
+        addMsg("📌 Pilih Mulai Ulang untuk bermain lagi.");
+        renderLeaderboard();
+        saveData();
+
+        let restartButton=document.createElement("button");
+        restartButton.classList.add("option-btn");
+        restartButton.innerText="Mulai Ulang";
+        restartButton.onclick=()=>{
+            restartGame();
+        };
+        // create a small end-game menu with Restart and Finish
+        let endBox=document.createElement('div');
+        endBox.classList.add('end-game-box');
+
+        endBox.appendChild(restartButton);
+
+        let finishButton=document.createElement('button');
+        finishButton.classList.add('option-btn');
+        finishButton.innerText='Selesai';
+        finishButton.onclick=()=>{
+            // ensure final data saved then navigate to leaderboard page
+            renderLeaderboard();
+            saveData();
+            window.location.href='leaderboard.html';
+        };
+
+        endBox.appendChild(finishButton);
+
+        options.appendChild(endBox);
+        return;
+    }
+
+    let q=questions[current];
+
+    levelEl.innerText="Level: "+q.level;
+
+    let t=typing();
+
+    setTimeout(()=>{
+
+        t.remove();
+
+        addMsg("❓ "+q.q);
+
+        q.o.forEach(option=>{
+
+            let btn=document.createElement("button");
+
+            btn.classList.add("option-btn");
+
+            btn.innerText=option;
+
+            btn.onclick=()=>choose(option);
+
+            options.appendChild(btn);
+
+        });
+
+    },900);
+}
+
+/* CHOOSE */
+function choose(answer){
+
+    let q=questions[current];
+
+    addMsg(answer,"user");
+
+    options.innerHTML="";
+
+    let t=typing();
+
+    setTimeout(()=>{
+
+        t.remove();
+
+        if(answer===q.a){
+
+            score+=10;
+
+            scoreEl.innerText=score;
+
+            let praise=[
+                "🔥 Hebat banget!",
+                "😎 Kamu pintar juga",
+                "💯 Jawaban sempurna",
+                "🎮 Pro player detected!"
+            ];
+
+            addMsg("✔ Jawaban benar 🎉");
+
+            addMsg(
+                praise[
+                    Math.floor(Math.random()*praise.length)
+                ]
+            );
+
+        }else{
+
+            addMsg("❌ Jawaban salah 😆");
+
+            addMsg("💡 Jawaban yang benar adalah: "+q.a);
+        }
+
+        current++;
+
+        renderLeaderboard();
+        saveData();
+
+        setTimeout(nextQuestion,1500);
+
+    },800);
+}
+
+function showNotification(text){
+    addMsg(text);
+}
+
+startBtn.onclick=()=>{
+    startGame();
+};
+
+playerNameInput.oninput=()=>{
+    let value=playerNameInput.value.trim();
+    if(value.length>0){
+        playerName=value;
+        startNameInput.value=playerName;
+        updateStatus();
+        renderLeaderboard();
+        saveData();
+        showNotification("✅ Nama disimpan otomatis: "+playerName);
+    }
+};
+
+restartBtn.onclick=()=>{
+    restartGame();
+};
+
+resetBtn.onclick=()=>{
+    localStorage.removeItem(STORAGE_SCORE);
+    localStorage.removeItem(STORAGE_LEADERBOARD);
+    localStorage.removeItem(STORAGE_PLAYER);
+    localStorage.removeItem(STORAGE_QUESTIONS);
+    score=0;
+    current=0;
+    playerName="Kamu";
+    scoreEl.innerText=score;
+    playerNameInput.value="";
+    updateStatus();
+    leaderboard={
+        "LEONARDUS":120,
+        "Raka":90,
+        "Nina":80
+    };
+    questions=[
+        {
+            q:"Apa yang selalu naik tetapi tidak pernah turun?",
+            a:"Umur",
+            o:["Ban","Umur","Tangga","Asap"],
+            level:"Easy"
+        },
+        {
+            q:"Apa yang punya tangan tetapi tidak bisa memegang?",
+            a:"Jam",
+            o:["Robot","Jam","Boneka","Kipas"],
+            level:"Easy"
+        },
+        {
+            q:"Semakin banyak diambil semakin besar. Apa itu?",
+            a:"Lubang",
+            o:["Uang","Lubang","Rumah","Buku"],
+            level:"Medium"
+        },
+        {
+            q:"Apa yang punya gigi tetapi tidak bisa menggigit?",
+            a:"Sisir",
+            o:["Harimau","Sisir","Buaya","Naga"],
+            level:"Medium"
+        },
+        {
+            q:"Apa yang selalu datang tetapi tidak pernah tiba?",
+            a:"Besok",
+            o:["Kemarin","Sekarang","Besok","Hari ini"],
+            level:"Hard"
+        },
+        {
+            q:"Aku muncul setelah hujan dan memiliki banyak warna. Aku apa?",
+            a:"Pelangi",
+            o:["Api","Bintang","Pelangi","Awan"],
+            level:"Hard"
+        },
+        {
+            q:"Kamu sedang berjalan, tetapi tidak pernah meninggalkan rumahmu. Apa itu?",
+            a:"Pijakan",
+            o:["Jam","Pijakan","Sepatu","Bayangan"],
+            level:"Hard"
+        },
+        {
+            q:"Benda apa yang bisa memenuhi ruangan tetapi tidak mengambil tempat?",
+            a:"Cahaya",
+            o:["Udara","Cahaya","Asap","Suara"],
+            level:"Medium"
+        },
+        {
+            q:"Apa yang punya banyak kunci tetapi tidak bisa membuka pintu?",
+            a:"Piano",
+            o:["Piano","Keyboard","Gembok","Peta"],
+            level:"Medium"
+        },
+        {
+            q:"Jika kamu memilikinya, kamu ingin membagikannya. Jika kamu membagikannya, kamu tidak memilikinya lagi. Apa itu?",
+            a:"Rahasia",
+            o:["Uang","Rahasia","Waktu","Ide"],
+            level:"Hard"
+        },
+        {
+            q:"Sebutkan apa yang selalu berada di depan kamu tapi tidak pernah bisa dilihat?",
+            a:"Masa depan",
+            o:["Masa lalu","Masa kini","Masa depan","Bayangan"],
+            level:"Hard"
+        },
+        {
+            q:"Aku paling ringan saat dijunjung, tetapi paling berat ketika dibuang. Apa aku?",
+            a:"Air",
+            o:["Batu","Air","Waktu","Emas"],
+            level:"Easy"
+        },
+        {
+            q:"Apa yang berlari tanpa kaki dan menangis tanpa mata?",
+            a:"Awan",
+            o:["Awan","Angin","Hujan","Petir"],
+            level:"Hard"
+        },
+        {
+            q:"Apa yang harus dipecahkan sebelum bisa dipakai?",
+            a:"Telur",
+            o:["Telur","Kaca","Kode","Sandi"],
+            level:"Medium"
+        },
+        {
+            q:"Apa yang tak pernah tidur tetapi selalu bangun?",
+            a:"Bulan",
+            o:["Bulan","Matahari","Bintang","Jam"],
+            level:"Easy"
+        }
+    ];
+    renderLeaderboard();
+    addMsg("🔄 Semua data disetel ulang.");
+    saveData();
+    setTimeout(nextQuestion,1200);
+};
+
+updateQuestionsBtn.onclick=()=>{
+    let data=questionData.value.trim();
+    if(data.length===0){
+        showNotification("⚠️ Masukkan JSON soal terlebih dahulu.");
+        return;
+    }
+    try{
+        let parsed=JSON.parse(data);
+        if(!Array.isArray(parsed) || parsed.length===0){
+            throw new Error("Format harus array JSON.");
+        }
+        questions=parsed;
+        current=0;
+        score=0;
+        scoreEl.innerText=score;
+        saveData();
+        renderLeaderboard();
+        setTimeout(nextQuestion,500);
+        showNotification("✅ Soal berhasil diperbarui dan disimpan.");
+    }catch(e){
+        showNotification("❌ JSON soal tidak valid. Periksa kembali formatnya.");
+        console.error(e);
+    }
+};
+
+loadData();
+renderLeaderboard();
+
+</script>
+</body>
+</html>
